@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Defect Analysis Dashboard</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom scrollbar for better aesthetics */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1; /* cool gray 300 */
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8; /* cool gray 400 */
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary-blue': '#1e3a8a',
+                        'secondary-gray': '#e5e7eb',
+                        'success-green': '#10b981',
+                        'critical-red': '#ef4444',
+                        'high-orange': '#f97316',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-50 min-h-screen p-4 md:p-8 font-sans">
+
+    <div id="app-container" class="max-w-4xl mx-auto">
+        <header class="text-center mb-8">
+            <h1 class="text-4xl font-extrabold text-primary-blue mb-2">Manufacturing Defect Analyzer</h1>
+            <p class="text-gray-600">Simulating real-time defect analysis using complex operational rules.</p>
+        </header>
+
+        <!-- Main Grid Layout -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+            <!-- Input Form (Col 1) -->
+            <div id="input-form-card" class="lg:col-span-1 p-6 bg-white shadow-xl rounded-xl border border-gray-200 h-full">
+                <h2 class="text-2xl font-semibold text-gray-800 mb-5 border-b pb-3">Production Parameters</h2>
+                <form id="analysis-form" class="space-y-4">
+                    
+                    <!-- Line ID -->
+                    <div>
+                        <label for="line_id" class="block text-sm font-medium text-gray-700">Line ID</label>
+                        <input type="text" id="line_id" value="L-05" required
+                               class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary-blue focus:ring-primary-blue p-2 border">
+                    </div>
+
+                    <!-- Material Type -->
+                    <div>
+                        <label for="material_type" class="block text-sm font-medium text-gray-700">Material Type</label>
+                        <select id="material_type" required
+                                class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary-blue focus:ring-primary-blue p-2 border bg-white">
+                            <option value="Polyester-Knit">Polyester-Knit</option>
+                            <option value="Cotton-Denim">Cotton-Denim</option>
+                            <option value="Silk Blend">Silk Blend</option>
+                            <option value="Polypropylene">Polypropylene</option>
+                            <option value="Nylon-Mesh" selected>Nylon-Mesh</option>
+                            <option value="Linen">Linen</option>
+                        </select>
+                    </div>
+
+                    <!-- Machine Setting (RPM) -->
+                    <div>
+                        <label for="machine_setting" class="block text-sm font-medium text-gray-700">Machine Setting (RPM)</label>
+                        <input type="number" id="machine_setting" value="900" min="500" max="1000" required
+                               class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary-blue focus:ring-primary-blue p-2 border">
+                    </div>
+
+                    <!-- Environmental Temperature (°C) -->
+                    <div>
+                        <label for="environmental_temp" class="block text-sm font-medium text-gray-700">Temperature (°C)</label>
+                        <input type="number" id="environmental_temp" value="27.0" step="0.1" min="15" max="35" required
+                               class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary-blue focus:ring-primary-blue p-2 border">
+                    </div>
+                    
+                    <!-- Environmental Humidity (%) -->
+                    <div>
+                        <label for="environmental_humidity" class="block text-sm font-medium text-gray-700">Humidity (%)</label>
+                        <input type="number" id="environmental_humidity" value="85" min="30" max="100" required
+                               class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary-blue focus:ring-primary-blue p-2 border">
+                    </div>
+
+                    <!-- Material Vendor -->
+                    <div>
+                        <label for="material_vendor" class="block text-sm font-medium text-gray-700">Material Vendor</label>
+                        <select id="material_vendor" required
+                                class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary-blue focus:ring-primary-blue p-2 border bg-white">
+                            <option value="Vendor A" selected>Vendor A</option>
+                            <option value="Vendor B">Vendor B</option>
+                            <option value="Vendor C">Vendor C (High Risk)</option>
+                        </select>
+                    </div>
+
+                    <!-- Machine Age (Years) -->
+                    <div>
+                        <label for="machine_age_years" class="block text-sm font-medium text-gray-700">Machine Age (Years)</label>
+                        <input type="number" id="machine_age_years" value="1" min="0" max="10" required
+                               class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary-blue focus:ring-primary-blue p-2 border">
+                    </div>
+                    
+                    <!-- Operator ID -->
+                    <div>
+                        <label for="operator_id" class="block text-sm font-medium text-gray-700">Operator ID</label>
+                        <input type="text" id="operator_id" value="OP-122" required
+                               class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary-blue focus:ring-primary-blue p-2 border">
+                    </div>
+
+                    <button type="submit" id="run-analysis-btn"
+                            class="w-full py-3 px-4 border border-transparent rounded-lg shadow-md text-white bg-primary-blue hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-blue transition duration-150 ease-in-out font-bold">
+                        Run Defect Analysis
+                    </button>
+                </form>
+                
+                <!-- Loading/Error Message Area -->
+                <div id="message-area" class="mt-4 text-center hidden">
+                    <p id="loading-spinner" class="text-primary-blue font-semibold">Analyzing data...</p>
+                </div>
+            </div>
+
+            <!-- Analysis Results (Col 2 & 3) -->
+            <div id="results-card" class="lg:col-span-2 p-6 bg-white shadow-xl rounded-xl border border-gray-200">
+                <h2 class="text-2xl font-semibold text-gray-800 mb-5 border-b pb-3">Analysis Results</h2>
+                
+                <!-- Default State -->
+                <div id="default-state" class="text-center text-gray-500 py-10">
+                    <p>Enter production parameters and click 'Run Defect Analysis' to begin.</p>
+                </div>
+
+                <!-- Analysis Display Area -->
+                <div id="analysis-display" class="space-y-6 hidden">
+                    
+                    <!-- Severity Card -->
+                    <div id="severity-card" class="p-4 rounded-xl shadow-inner flex items-center justify-between">
+                        <p class="text-lg font-bold">Severity Level:</p>
+                        <span id="severity-output" class="text-2xl font-extrabold px-4 py-1 rounded-full text-white"></span>
+                    </div>
+
+                    <!-- Defect Classification -->
+                    <div>
+                        <h3 class="text-xl font-bold text-gray-800 mb-2">Defect Classification:</h3>
+                        <p id="classification-output" class="text-gray-700 bg-secondary-gray p-3 rounded-lg"></p>
+                    </div>
+
+                    <!-- Root Cause Summary -->
+                    <div>
+                        <h3 class="text-xl font-bold text-gray-800 mb-2">Root Cause Summary:</h3>
+                        <p id="summary-output" class="text-gray-700 p-3 border-l-4 border-primary-blue bg-blue-50 rounded-lg"></p>
+                    </div>
+
+                    <!-- Recommended Action Plan -->
+                    <div>
+                        <h3 class="text-xl font-bold text-gray-800 mb-2">Recommended Action Plan (<span id="action-type-output"></span>):</h3>
+                        <ol id="action-plan-list" class="list-decimal list-inside space-y-2 pl-4 text-gray-700">
+                            <!-- Steps will be injected here -->
+                        </ol>
+                    </div>
+
+                    <!-- Raw Input Data -->
+                    <div class="mt-6 pt-4 border-t border-gray-200">
+                        <h3 class="text-lg font-bold text-gray-600 mb-2">Input Data Used:</h3>
+                        <pre id="input-data-output" class="bg-gray-800 text-white p-4 rounded-lg text-sm overflow-x-auto"></pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = "http://127.0.0.1:5000/api/defect_analysis";
+
+        document.getElementById('analysis-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const form = e.target;
+            const btn = document.getElementById('run-analysis-btn');
+            const messageArea = document.getElementById('message-area');
+            const loadingSpinner = document.getElementById('loading-spinner');
+            const defaultState = document.getElementById('default-state');
+            const analysisDisplay = document.getElementById('analysis-display');
+            
+            // Show loading state and hide results
+            defaultState.classList.add('hidden');
+            analysisDisplay.classList.add('hidden');
+            messageArea.classList.remove('hidden');
+            loadingSpinner.textContent = "Analyzing data...";
+            btn.disabled = true;
+            btn.classList.add('opacity-50', 'cursor-not-allowed');
+
+            // 1. Gather Input Data
+            const inputData = {
+                line_id: form.line_id.value,
+                material_type: form.material_type.value,
+                operator_id: form.operator_id.value,
+                material_vendor: form.material_vendor.value,
+                // Convert numeric fields to correct types
+                machine_setting: parseInt(form.machine_setting.value),
+                environmental_temp: parseFloat(form.environmental_temp.value),
+                environmental_humidity: parseInt(form.environmental_humidity.value),
+                machine_age_years: parseInt(form.machine_age_years.value),
+            };
+
+            // 2. Send Request to API
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(inputData),
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const result = await response.json();
+                
+                // 3. Render Results
+                renderResults(result);
+
+            } catch (error) {
+                console.error("Analysis failed:", error);
+                messageArea.classList.remove('hidden');
+                loadingSpinner.textContent = `Error: ${error.message}. Ensure Python server is running!`;
+                
+                // Hide analysis display on error
+                analysisDisplay.classList.add('hidden');
+            } finally {
+                // Restore button state
+                btn.disabled = false;
+                btn.classList.remove('opacity-50', 'cursor-not-allowed');
+            }
+        });
+
+        function renderResults(data) {
+            const analysis = data.analysis;
+            const severityCard = document.getElementById('severity-card');
+            const severityOutput = document.getElementById('severity-output');
+            
+            // Set Severity Styling
+            let severityColorClass = 'bg-gray-500'; // Default
+            if (analysis.severity === 'Critical') {
+                severityColorClass = 'bg-critical-red';
+            } else if (analysis.severity === 'High') {
+                severityColorClass = 'bg-high-orange';
+            } else if (analysis.severity === 'Medium') {
+                severityColorClass = 'bg-yellow-500';
+            } else if (analysis.severity === 'Low') {
+                severityColorClass = 'bg-success-green';
+            }
+            
+            severityOutput.className = `text-2xl font-extrabold px-4 py-1 rounded-full text-white ${severityColorClass}`;
+            severityOutput.textContent = analysis.severity;
+            
+            // Update other fields
+            document.getElementById('classification-output').textContent = analysis.defect_classification;
+            document.getElementById('summary-output').textContent = analysis.root_cause_summary;
+            document.getElementById('action-type-output').textContent = analysis.recommended_action_plan.type;
+            
+            // Build Action Plan List
+            const actionPlanList = document.getElementById('action-plan-list');
+            actionPlanList.innerHTML = '';
+            
+            for (let i = 1; i <= 3; i++) {
+                const stepKey = `step_${i}`;
+                if (analysis.recommended_action_plan[stepKey]) {
+                    const listItem = document.createElement('li');
+                    listItem.textContent = analysis.recommended_action_plan[stepKey].trim();
+                    actionPlanList.appendChild(listItem);
+                }
+            }
+            
+            // Display Raw Input Data
+            document.getElementById('input-data-output').textContent = JSON.stringify(data.input_data, null, 2);
+
+            // Show Results
+            document.getElementById('message-area').classList.add('hidden');
+            document.getElementById('analysis-display').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>

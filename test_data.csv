@@ -1,0 +1,7 @@
+line_id,material_type,machine_setting,operator_id,environmental_temp,environmental_humidity,material_vendor,machine_age_years
+L-03,Polyester-Knit,950,OP-104,26.0,40,Vendor B,2
+L-01,Cotton-Denim,600,OP-101,18.5,55,Vendor A,1
+L-02,Silk Blend,700,OP-115,24.0,50,Vendor B,3
+L-04,Polypropylene,550,OP-107,25.0,75,Vendor C,1
+L-05,Nylon-Mesh,900,OP-122,27.0,80,Vendor A,1
+L-06,Linen,650,OP-130,22.0,60,Vendor C,6
